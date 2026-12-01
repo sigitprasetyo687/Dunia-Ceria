@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dunia Ceria - Aplikasi Belajar Anak</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <meta name="theme-color" content="#ff6b6b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Dunia Ceria" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #dff6ff;
+      --bg-mid: #f4fbff;
+      --bg-bottom: #c9f2c7;
+      --primary: #ff6b6b;
+      --primary-dark: #d94848;
+      --secondary: #4ecdc4;
+      --secondary-dark: #33a89f;
+      --yellow: #ffd93d;
+      --yellow-dark: #e0b312;
+      --purple: #9b5de5;
+      --purple-dark: #7838c2;
+      --blue: #4dabf7;
+      --blue-dark: #228be6;
+      --green: #51cf66;
+      --green-dark: #2f9e44;
+      --pink: #f06595;
+      --pink-dark: #c2255c;
+      --orange: #ff922b;
+      --orange-dark: #d9480f;
+      --teal: #20c997;
+      --teal-dark: #0ca678;
+      --text-dark: #2d3436;
+      --surface: rgba(255, 255, 255, 0.95);
+      --card-bg: #ffffff;
+      --card-border: #e9ecef;
+    }
+
+    body.night-mode {
+      --bg-top: #16183b;
+      --bg-mid: #232559;
+      --bg-bottom: #1b2f3a;
+      --text-dark: #f1f3f5;
+      --surface: rgba(34, 38, 76, 0.94);
+      --card-bg: #2e3263;
+      --card-border: #434887;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Fredoka', 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 65%, var(--bg-bottom) 100%);
+      min-height: 100vh;
+      color: var(--text-dark);
+      overflow-x: hidden;
+      padding-bottom: 40px;
+      transition: background 0.4s ease, color 0.3s ease;
+    }
+
+    /* Layar Kunci Password */
+    .lock-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: linear-gradient(160deg, #4dabf7 0%, #9b5de5 55%, #f06595 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .lock-overlay.hidden { display: none; }
+
+    .lock-box {
+      background: #ffffff;
+      color: #2d3436;
+      width: 100%;
+      max-width: 390px;
+      border-radius: 32px;
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.28);
+      border: 5px solid #fff3bf;
+    }
+    .lock-box.shake { animation: shake 0.4s; }
+    .lock-icon { font-size: 3.3rem; margin-bottom: 6px; display: inline-block; animation: bounce 2s infinite; }
+    .lock-title { font-size: 1.55rem; color: var(--purple-dark); margin-bottom: 4px; }
+    .lock-sub { font-size: 0.95rem; color: #636e72; margin-bottom: 16px; }
+
+    .pin-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .pin-input {
+      flex: 1;
+      font-family: inherit;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: 4px;
+      text-align: center;
+      padding: 11px 14px;
+      border-radius: 18px;
+      border: 3px solid #dee2e6;
+      background: #f8f9fa;
+      outline: none;
+    }
+    .pin-input:focus { border-color: var(--purple); background: #fff; }
+    .eye-btn {
+      border: none;
+      background: #f1f3f5;
+      border-bottom: 4px solid #dee2e6;
+      border-radius: 16px;
+      padding: 11px 14px;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .lock-error { min-height: 22px; font-size: 0.92rem; font-weight: 700; color: #e03131; margin-bottom: 10px; }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+    .key-btn {
+      border: none;
+      border-radius: 16px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 1.3rem;
+      font-weight: 700;
+      background: #f1f3f5;
+      color: #2d3436;
+      border-bottom: 5px solid #ced4da;
+      cursor: pointer;
+    }
+    .key-btn:active { transform: translateY(3px); border-bottom-width: 2px; }
+    .key-btn.clear { background: #ffe3e3; border-bottom-color: #ffa8a8; color: #c92a2a; }
+    .key-btn.enter { background: var(--green); border-bottom-color: var(--green-dark); color: white; font-size: 1.1rem; }
+
+    .lock-hint { font-size: 0.85rem; color: #868e96; background: #fff9db; padding: 7px 12px; border-radius: 12px; }
+
+    /* Awan */
+    .sky-decor { position: fixed; top: 0; left: 0; width: 100%; height: 150px; pointer-events: none; z-index: 0; overflow: hidden; }
+    .cloud { position: absolute; font-size: 4rem; opacity: 0.7; animation: floatCloud 30s linear infinite; }
+    .cloud:nth-child(1) { top: 10px; left: -10%; }
+    .cloud:nth-child(2) { top: 55px; left: -20%; font-size: 3rem; animation-duration: 42s; animation-delay: 5s; }
+    .cloud:nth-child(3) { top: 18px; left: -15%; font-size: 4.5rem; animation-duration: 36s; animation-delay: 14s; }
+    @keyframes floatCloud { from { transform: translateX(-10vw); } to { transform: translateX(115vw); } }
+
+    .container { position: relative; z-index: 1; max-width: 1060px; margin: 0 auto; padding: 14px; }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      padding: 12px 18px;
+      border-radius: 28px;
+      box-shadow: 0 8px 0 rgba(0,0,0,0.1);
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .logo { display: flex; align-items: center; gap: 10px; }
+    .logo-icon { font-size: 2.2rem; animation: bounce 2s infinite; }
+    .logo h1 { font-size: 1.5rem; color: var(--primary); text-shadow: 2px 2px 0 #ffe066; line-height: 1.1; }
+    .greeting-sub { font-size: 0.88rem; opacity: 0.8; font-weight: 600; }
+
+    .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .profile-pill {
+      background: #f3f0ff;
+      border: 3px solid #d0bfff;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--purple-dark);
+    }
+
+    .star-badge {
+      background: #fff3bf;
+      border: 3px solid var(--yellow);
+      color: #2d3436;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pill-btn {
+      background: var(--blue);
+      color: white;
+      border: none;
+      border-bottom: 4px solid var(--blue-dark);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill-btn:active { transform: translateY(3px); border-bottom-width: 1px; }
+    .pill-btn.muted { background: #adb5bd; border-bottom-color: #868e96; }
+    .pill-btn.theme { background: #5f3dc4; border-bottom-color: #3b2482; }
+    .pill-btn.lock { background: #ff6b6b; border-bottom-color: #d94848; }
+
+    /* Navigasi */
+    nav {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(82px, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .nav-btn {
+      border: none;
+      border-radius: 18px;
+      padding: 9px 4px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: white;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: transform 0.15s;
+    }
+    .nav-btn span.icon { font-size: 1.5rem; }
+    .nav-btn:hover { transform: translateY(-3px); }
+    .nav-btn:active { transform: translateY(3px); }
+
+    .nav-btn[data-tab="huruf"]     { background: var(--primary); border-bottom: 5px solid var(--primary-dark); }
+    .nav-btn[data-tab="angka"]     { background: var(--blue); border-bottom: 5px solid var(--blue-dark); }
+    .nav-btn[data-tab="berhitung"] { background: var(--green); border-bottom: 5px solid var(--green-dark); }
+    .nav-btn[data-tab="susun"]     { background: #e64980; border-bottom: 5px solid #a61e4d; }
+    .nav-btn[data-tab="hijaiyah"]  { background: var(--teal); border-bottom: 5px solid var(--teal-dark); }
+    .nav-btn[data-tab="warna"]     { background: var(--purple); border-bottom: 5px solid var(--purple-dark); }
+    .nav-btn[data-tab="hewan"]     { background: var(--secondary); border-bottom: 5px solid var(--secondary-dark); }
+    .nav-btn[data-tab="cerita"]    { background: #ae3ec9; border-bottom: 5px solid #862e9c; }
+    .nav-btn[data-tab="memori"]    { background: #845ef7; border-bottom: 5px solid #5f3dc4; }
+    .nav-btn[data-tab="gambar"]    { background: var(--pink); border-bottom: 5px solid var(--pink-dark); }
+    .nav-btn[data-tab="piano"]     { background: #5c7cfa; border-bottom: 5px solid #3b5bdb; }
+    .nav-btn[data-tab="kuis"]      { background: var(--orange); border-bottom: 5px solid var(--orange-dark); }
+    .nav-btn[data-tab="piala"]     { background: #fcc419; border-bottom: 5px solid #e67700; color: #2d3436; }
+
+    .nav-btn.active { outline: 4px solid white; box-shadow: 0 8px 18px rgba(0,0,0,0.2); transform: scale(1.05); }
+
+    /* Stage */
+    .stage {
+      background: var(--surface);
+      border-radius: 32px;
+      padding: 24px;
+      box-shadow: 0 12px 0 rgba(0,0,0,0.1);
+      min-height: 440px;
+    }
+
+    .section-title { text-align: center; font-size: 1.5rem; margin-bottom: 16px; }
+
+    .preview-banner {
+      background: var(--card-bg);
+      border: 3px dashed #ced4da;
+      border-radius: 24px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      min-height: 84px;
+      text-align: center;
+      flex-wrap: wrap;
+    }
+    .preview-emoji { font-size: 2.7rem; }
+    .preview-text { font-size: 1.35rem; font-weight: 700; color: var(--primary); }
+
+    /* Grid Kartu */
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 12px; }
+    .card-grid.wide { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); }
+
+    .learn-card {
+      background: var(--card-bg);
+      border: 3px solid var(--card-border);
+      border-bottom: 7px solid rgba(0,0,0,0.14);
+      border-radius: 22px;
+      padding: 13px 10px;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s;
+      color: var(--text-dark);
+      user-select: none;
+    }
+    .learn-card:hover { transform: translateY(-3px); border-color: var(--yellow); }
+    .learn-card:active { transform: scale(0.94); }
+    .learn-card .big-char { font-size: 2.15rem; font-weight: 700; line-height: 1.1; color: var(--primary); }
+    .learn-card .sub-emoji { font-size: 1.85rem; }
+    .learn-card .label { font-size: 0.96rem; font-weight: 600; }
+
+    .color-blob { width: 62px; height: 62px; border-radius: 50%; border: 4px solid rgba(255,255,255,0.9); box-shadow: 0 4px 10px rgba(0,0,0,0.18); }
+
+    /* Berhitung & Kuis */
+    .quiz-box { text-align: center; max-width: 620px; margin: 0 auto; }
+    .math-board {
+      background: var(--card-bg);
+      border: 4px solid var(--card-border);
+      border-radius: 26px;
+      padding: 18px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 2rem;
+      font-weight: 700;
+    }
+    .math-group { background: rgba(77,171,247,0.12); padding: 10px 14px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .math-emojis { font-size: 1.55rem; letter-spacing: 2px; }
+    .math-num { font-size: 1.25rem; color: var(--blue); }
+
+    .quiz-question { font-size: 1.45rem; font-weight: 700; margin-bottom: 14px; }
+    .action-btn {
+      background: var(--yellow);
+      color: #2d3436;
+      border: none;
+      border-bottom: 4px solid var(--yellow-dark);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .action-btn:active { transform: translateY(2px); }
+
+    .quiz-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 16px; }
+    .quiz-option {
+      background: var(--card-bg);
+      color: var(--text-dark);
+      border: 4px solid var(--card-border);
+      border-bottom: 8px solid rgba(0,0,0,0.15);
+      border-radius: 24px;
+      padding: 18px 12px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 1.35rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .quiz-option .opt-emoji { font-size: 2.9rem; }
+    .quiz-option.correct { background: #d3f9d8; color: #2b8a3e; border-color: #40c057; animation: bounce 0.5s; }
+    .quiz-option.wrong { background: #ffe3e3; color: #c92a2a; border-color: #ff6b6b; animation: shake 0.4s; }
+    .quiz-feedback { font-size: 1.25rem; font-weight: 700; min-height: 32px; }
+
+    /* Susun Kata */
+    .word-picture { font-size: 4.5rem; margin-bottom: 14px; display: inline-block; animation: bounce 2.5s infinite; }
+    .word-slots { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+    .letter-slot {
+      width: 56px;
+      height: 62px;
+      border-radius: 16px;
+      border: 4px dashed #adb5bd;
+      background: var(--card-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+    }
+    .letter-slot.filled { border-style: solid; border-color: var(--blue); background: #e7f5ff; color: #1864ab; }
+    .letter-bank { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    .letter-tile {
+      width: 56px;
+      height: 58px;
+      border: none;
+      border-radius: 16px;
+      background: var(--yellow);
+      border-bottom: 6px solid var(--yellow-dark);
+      color: #2d3436;
+      font-family: inherit;
+      font-size: 1.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .letter-tile:disabled { opacity: 0.25; cursor: default; }
+
+    /* Cerita */
+    .story-selector { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    .story-tab { background: var(--card-bg); color: var(--text-dark); border: 3px solid var(--card-border); border-radius: 999px; padding: 8px 16px; font-family: inherit; font-weight: 700; cursor: pointer; }
+    .story-tab.active { background: #ae3ec9; color: white; border-color: #862e9c; }
+    .book-page { max-width: 680px; margin: 0 auto; background: #fff9db; color: #2d3436; border: 5px solid #ffd43b; border-radius: 28px; padding: 26px 22px; text-align: center; box-shadow: 0 10px 0 rgba(0,0,0,0.08); }
+    .book-scene { font-size: 4.5rem; margin-bottom: 14px; letter-spacing: 8px; }
+    .book-text { font-size: 1.32rem; line-height: 1.6; font-weight: 600; margin-bottom: 20px; }
+    .book-controls { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    /* Memori */
+    .memory-stats { display: flex; justify-content: center; align-items: center; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; font-weight: 700; font-size: 1.05rem; }
+    .memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; max-width: 540px; margin: 0 auto 14px; }
+    .mem-card { aspect-ratio: 1 / 1; perspective: 700px; cursor: pointer; background: transparent; border: none; }
+    .mem-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.42s cubic-bezier(.4,2,.6,1); }
+    .mem-card.flipped .mem-inner, .mem-card.matched .mem-inner { transform: rotateY(180deg); }
+    .mem-front, .mem-back { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; user-select: none; }
+    .mem-front { background: linear-gradient(135deg, #9775fa, #7950f2); border: 4px solid #e5dbff; border-bottom: 7px solid #5f3dc4; color: white; font-size: 2rem; }
+    .mem-back { background: #ffffff; border: 4px solid #ffd43b; border-bottom: 7px solid #fcc419; transform: rotateY(180deg); }
+    .mem-card.matched .mem-back { background: #d3f9d8; border-color: #51cf66; border-bottom-color: #2f9e44; }
+
+    /* Gambar */
+    .draw-toolbar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 9px; margin-bottom: 14px; }
+    .palette-dot { width: 34px; height: 34px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.2); cursor: pointer; }
+    .palette-dot.selected { transform: scale(1.22); outline: 3px solid var(--text-dark); }
+    .tool-btn { border: none; border-radius: 14px; padding: 8px 13px; font-family: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer; background: #e9ecef; color: #2d3436; border-bottom: 4px solid #ced4da; }
+    .tool-btn.active { background: var(--yellow); border-bottom-color: var(--yellow-dark); }
+    .tool-btn.danger { background: #ffe3e3; border-bottom-color: #ffa8a8; color: #c92a2a; }
+    .tool-btn.save { background: #d3f9d8; border-bottom-color: #8ce99a; color: #2b8a3e; }
+    .canvas-wrapper { width: 100%; max-width: 760px; margin: 0 auto; border: 5px solid var(--pink); border-radius: 24px; overflow: hidden; background: #ffffff; }
+    #drawCanvas { display: block; width: 100%; height: 340px; touch-action: none; cursor: crosshair; }
+
+    /* Piano */
+    .piano-wrap { display: flex; justify-content: center; gap: 10px; max-width: 760px; margin: 18px auto; flex-wrap: wrap; }
+    .piano-key {
+      flex: 1 1 70px;
+      min-height: 190px;
+      border: none;
+      border-radius: 18px 18px 28px 28px;
+      color: white;
+      font-family: inherit;
+      font-size: 1.2rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 16px;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 8px 0 rgba(0,0,0,0.25);
+      transition: transform 0.08s;
+      user-select: none;
+    }
+    .piano-key:active, .piano-key.pressed { transform: translateY(6px); box-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+
+    /* Profil, Stiker & Pengaturan Password */
+    .profile-card, .security-card {
+      max-width: 680px;
+      margin: 0 auto 22px;
+      background: #fff9db;
+      color: #2d3436;
+      border: 4px solid #ffe066;
+      border-radius: 26px;
+      padding: 20px;
+      text-align: center;
+    }
+    .security-card {
+      background: #f3f0ff;
+      border-color: #d0bfff;
+      margin-top: 24px;
+    }
+    .avatar-picker { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+    .avatar-opt { font-size: 2rem; padding: 8px 12px; border-radius: 18px; border: 3px solid #dee2e6; background: white; cursor: pointer; }
+    .avatar-opt.selected { border-color: var(--purple); background: #f3f0ff; transform: scale(1.1); }
+    .text-input { font-family: inherit; font-size: 1.05rem; font-weight: 700; padding: 9px 14px; border-radius: 14px; border: 3px solid #ced4da; text-align: center; width: 210px; max-width: 100%; margin: 4px; }
+    .sticker-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 14px; max-width: 760px; margin: 0 auto; }
+    .sticker-card { background: var(--card-bg); border: 3px solid var(--card-border); border-bottom: 6px solid rgba(0,0,0,0.14); border-radius: 22px; padding: 16px 10px; text-align: center; }
+    .sticker-card.unlocked { background: #ebfbee; color: #2b8a3e; border-color: #69db7c; border-bottom-color: #37b24d; }
+    .sticker-card.locked { opacity: 0.55; filter: grayscale(0.8); }
+    .sticker-icon { font-size: 2.7rem; margin-bottom: 6px; display: block; }
+    .sticker-title { font-weight: 700; font-size: 1.02rem; margin-bottom: 4px; }
+    .sticker-req { font-size: 0.84rem; opacity: 0.85; }
+
+    .confetti { position: fixed; top: -20px; font-size: 1.8rem; pointer-events: none; z-index: 999; animation: fall 1.8s ease-out forwards; }
+    @keyframes fall { to { transform: translateY(105vh) rotate(360deg); opacity: 0; } }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+
+    @media (max-width: 600px) {
+      .stage { padding: 14px; }
+      .memory-grid { gap: 8px; }
+      .mem-front, .mem-back { font-size: 2rem; border-radius: 14px; }
+      .piano-key { min-height: 120px; flex: 1 1 58px; }
+      #drawCanvas { height: 260px; }
+      .letter-slot, .letter-tile { width: 46px; height: 50px; font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LAYAR KUNCI PASSWORD -->
+  <div id="lockOverlay" class="lock-overlay">
+    <div id="lockBox" class="lock-box">
+      <span class="lock-icon">🔐</span>
+      <h2 class="lock-title">Buka Dunia Ceria</h2>
+      <p class="lock-sub">Masukkan password untuk mulai belajar &amp; bermain!</p>
+
+      <div class="pin-input-wrap">
+        <input id="lockPinInput" class="pin-input" type="password" placeholder="••••" autocomplete="off" />
+        <button id="togglePinEye" class="eye-btn" type="button" title="Lihat/Sembunyikan">👁️</button>
+      </div>
+      <div id="lockError" class="lock-error"></div>
+
+      <div class="keypad" id="lockKeypad">
+        <button class="key-btn" type="button" data-k="1">1</button>
+        <button class="key-btn" type="button" data-k="2">2</button>
+        <button class="key-btn" type="button" data-k="3">3</button>
+        <button class="key-btn" type="button" data-k="4">4</button>
+        <button class="key-btn" type="button" data-k="5">5</button>
+        <button class="key-btn" type="button" data-k="6">6</button>
+        <button class="key-btn" type="button" data-k="7">7</button>
+        <button class="key-btn" type="button" data-k="8">8</button>
+        <button class="key-btn" type="button" data-k="9">9</button>
+        <button class="key-btn clear" type="button" id="pinBackBtn">⌫</button>
+        <button class="key-btn" type="button" data-k="0">0</button>
+        <button class="key-btn enter" type="button" id="pinSubmitBtn">🔓 Buka</button>
+      </div>
+
+      <div id="defaultPassHint" class="lock-hint">Password awal: <strong>1234</strong> (bisa diubah di menu 🏆 Piala)</div>
+    </div>
+  </div>
+
+  <!-- AWAN / BINTANG -->
+  <div class="sky-decor" id="skyDecor" aria-hidden="true">
+    <div class="cloud">☁️</div>
+    <div class="cloud">☁️</div>
+    <div class="cloud">☁️</div>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="logo">
+        <span class="logo-icon">🌈</span>
+        <div>
+          <h1>Dunia Ceria</h1>
+          <div class="greeting-sub" id="greetingSub">Ayo belajar hari ini!</div>
+        </div>
+      </div>
+      <div class="header-controls">
+        <button id="profilePill" class="profile-pill" type="button">
+          <span id="headerAvatar">🐼</span>
+          <span id="headerName">Anak Hebat</span>
+        </button>
+        <div class="star-badge"><span>⭐</span><span id="starCount">0</span></div>
+        <button id="themeToggle" class="pill-btn theme" type="button">🌙 Malam</button>
+        <button id="soundToggle" class="pill-btn" type="button">🔊 Hidup</button>
+        <button id="lockNowBtn" class="pill-btn lock" type="button" title="Kunci Aplikasi">🔒 Kunci</button>
+        <button id="installBtn" class="pill-btn" type="button" style="display:none; background:#40c057; border-bottom-color:#2b8a3e;">📲 Install</button>
+      </div>
+    </header>
+
+    <nav aria-label="Menu Belajar">
+      <button class="nav-btn active" data-tab="huruf" type="button"><span class="icon">🔤</span><span>Huruf</span></button>
+      <button class="nav-btn" data-tab="angka" type="button"><span class="icon">🔢</span><span>Angka</span></button>
+      <button class="nav-btn" data-tab="berhitung" type="button"><span class="icon">➕</span><span>Hitung</span></button>
+      <button class="nav-btn" data-tab="susun" type="button"><span class="icon">🧩</span><span>Eja Kata</span></button>
+      <button class="nav-btn" data-tab="hijaiyah" type="button"><span class="icon">🕌</span><span>Hijaiyah</span></button>
+      <button class="nav-btn" data-tab="warna" type="button"><span class="icon">🎨</span><span>Warna</span></button>
+      <button class="nav-btn" data-tab="hewan" type="button"><span class="icon">🦁</span><span>Hewan</span></button>
+      <button class="nav-btn" data-tab="cerita" type="button"><span class="icon">📖</span><span>Cerita</span></button>
+      <button class="nav-btn" data-tab="memori" type="button"><span class="icon">🃏</span><span>Memori</span></button>
+      <button class="nav-btn" data-tab="gambar" type="button"><span class="icon">🖍️</span><span>Gambar</span></button>
+      <button class="nav-btn" data-tab="piano" type="button"><span class="icon">🎹</span><span>Piano</span></button>
+      <button class="nav-btn" data-tab="kuis" type="button"><span class="icon">🎯</span><span>Kuis</span></button>
+      <button class="nav-btn" data-tab="piala" type="button"><span class="icon">🏆</span><span>Piala</span></button>
+    </nav>
+
+    <main class="stage" id="stage"></main>
+  </div>
+
+  <script>
+    // ==============================
+    // KEAMANAN PASSWORD (OFFLINE-SAFE)
+    // ==============================
+    function hashPassword(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    const DEFAULT_PASS_HASH = hashPassword('1234');
+    let savedPassHash = localStorage.getItem('duniaCeriaPassHash') || DEFAULT_PASS_HASH;
+    let lockEnabled = localStorage.getItem('duniaCeriaLockEnabled') !== 'false';
+
+    const lockOverlay = document.getElementById('lockOverlay');
+    const lockBox = document.getElementById('lockBox');
+    const lockPinInput = document.getElementById('lockPinInput');
+    const lockError = document.getElementById('lockError');
+    const defaultPassHint = document.getElementById('defaultPassHint');
+
+    function showLockScreen() {
+      lockPinInput.value = '';
+      lockError.textContent = '';
+      defaultPassHint.style.display = (savedPassHash === DEFAULT_PASS_HASH) ? 'block' : 'none';
+      lockOverlay.classList.remove('hidden');
+      setTimeout(() => lockPinInput.focus(), 100);
+    }
+
+    function attemptUnlock() {
+      const entered = lockPinInput.value.trim();
+      if (!entered) {
+        lockError.textContent = 'Masukkan password terlebih dahulu!';
+        return;
+      }
+      if (hashPassword(entered) === savedPassHash) {
+        lockOverlay.classList.add('hidden');
+        lockPinInput.value = '';
+        lockError.textContent = '';
+        playSuccessJingle();
+        speak(`Selamat datang di Dunia Ceria, ${childName}`);
+      } else {
+        lockBox.classList.remove('shake');
+        void lockBox.offsetWidth;
+        lockBox.classList.add('shake');
+        lockError.textContent = 'Password salah! Coba lagi ya.';
+        playErrorTone();
+        lockPinInput.value = '';
+      }
+    }
+
+    document.querySelectorAll('#lockKeypad .key-btn[data-k]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        playTone(620, 0.05);
+        lockPinInput.value += btn.dataset.k;
+        lockError.textContent = '';
+      });
+    });
+
+    document.getElementById('pinBackBtn').addEventListener('click', () => {
+      playTone(400, 0.05);
+      lockPinInput.value = lockPinInput.value.slice(0, -1);
+    });
+
+    document.getElementById('pinSubmitBtn').addEventListener('click', attemptUnlock);
+    lockPinInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') attemptUnlock(); });
+
+    document.getElementById('togglePinEye').addEventListener('click', () => {
+      lockPinInput.type = (lockPinInput.type === 'password') ? 'text' : 'password';
+    });
+
+    document.getElementById('lockNowBtn').addEventListener('click', () => {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      playTone(460, 0.1);
+      showLockScreen();
+    });
+
+    // ==============================
+    // DATA MATERI & CERITA
+    // ==============================
+    const DATA_HURUF = [
+      { char: 'A', word: 'Apel', emoji: '🍎' }, { char: 'B', word: 'Bola', emoji: '⚽' },
+      { char: 'C', word: 'Ceri', emoji: '🍒' }, { char: 'D', word: 'Domba', emoji: '🐑' },
+      { char: 'E', word: 'Elang', emoji: '🦅' }, { char: 'F', word: 'Flamingo', emoji: '🦩' },
+      { char: 'G', word: 'Gajah', emoji: '🐘' }, { char: 'H', word: 'Harimau', emoji: '🐯' },
+      { char: 'I', word: 'Ikan', emoji: '🐟' }, { char: 'J', word: 'Jeruk', emoji: '🍊' },
+      { char: 'K', word: 'Kucing', emoji: '🐱' }, { char: 'L', word: 'Lumba-lumba', emoji: '🐬' },
+      { char: 'M', word: 'Mangga', emoji: '🥭' }, { char: 'N', word: 'Nanas', emoji: '🍍' },
+      { char: 'O', word: 'Orangutan', emoji: '🦧' }, { char: 'P', word: 'Pisang', emoji: '🍌' },
+      { char: 'Q', word: 'Quran', emoji: '📖' }, { char: 'R', word: 'Roket', emoji: '🚀' },
+      { char: 'S', word: 'Singa', emoji: '🦁' }, { char: 'T', word: 'Topi', emoji: '👒' },
+      { char: 'U', word: 'Ular', emoji: '🐍' }, { char: 'V', word: 'Vas', emoji: '🏺' },
+      { char: 'W', word: 'Wortel', emoji: '🥕' }, { char: 'X', word: 'Xilofon', emoji: '🎶' },
+      { char: 'Y', word: 'Yoyo', emoji: '🪀' }, { char: 'Z', word: 'Zebra', emoji: '🦓' }
+    ];
+
+    const DATA_ANGKA = [
+      { num: 1, name: 'Satu', emoji: '🍓' }, { num: 2, name: 'Dua', emoji: '🍒' },
+      { num: 3, name: 'Tiga', emoji: '🎈' }, { num: 4, name: 'Empat', emoji: '⭐' },
+      { num: 5, name: 'Lima', emoji: '🦋' }, { num: 6, name: 'Enam', emoji: '🐝' },
+      { num: 7, name: 'Tujuh', emoji: '🌸' }, { num: 8, name: 'Delapan', emoji: '🍪' },
+      { num: 9, name: 'Sembilan', emoji: '🚗' }, { num: 10, name: 'Sepuluh', emoji: '🍬' }
+    ];
+
+    const DATA_HIJAIYAH = [
+      { char: 'ا', name: 'Alif' }, { char: 'ب', name: 'Ba' }, { char: 'ت', name: 'Ta' },
+      { char: 'ث', name: 'Tsa' }, { char: 'ج', name: 'Jim' }, { char: 'ح', name: 'Ha' },
+      { char: 'خ', name: 'Kho' }, { char: 'د', name: 'Dal' }, { char: 'ذ', name: 'Dzal' },
+      { char: 'ر', name: 'Ro' }, { char: 'ز', name: 'Zai' }, { char: 'س', name: 'Sin' },
+      { char: 'ش', name: 'Syin' }, { char: 'ص', name: 'Shod' }, { char: 'ض', name: 'Dhod' },
+      { char: 'ط', name: 'Tho' }, { char: 'ظ', name: 'Zho' }, { char: 'ع', name: 'Ain' },
+      { char: 'غ', name: 'Ghoin' }, { char: 'ف', name: 'Fa' }, { char: 'ق', name: 'Qof' },
+      { char: 'ك', name: 'Kaf' }, { char: 'ل', name: 'Lam' }, { char: 'م', name: 'Mim' },
+      { char: 'ن', name: 'Nun' }, { char: 'و', name: 'Wau' }, { char: 'ه', name: 'Ha' },
+      { char: 'ي', name: 'Ya' }
+    ];
+
+    const DATA_WARNA = [
+      { name: 'Merah', hex: '#ff4d4d', item: 'Stroberi 🍓' },
+      { name: 'Biru', hex: '#339af0', item: 'Langit 🌊' },
+      { name: 'Kuning', hex: '#ffd43b', item: 'Pisang 🍌' },
+      { name: 'Hijau', hex: '#51cf66', item: 'Daun 🍃' },
+      { name: 'Oranye', hex: '#ff922b', item: 'Jeruk 🍊' },
+      { name: 'Ungu', hex: '#9775fa', item: 'Anggur 🍇' },
+      { name: 'Merah Muda', hex: '#f783ac', item: 'Bunga 🌷' },
+      { name: 'Cokelat', hex: '#a0522d', item: 'Cokelat 🍫' }
+    ];
+
+    const DATA_HEWAN = [
+      { name: 'Kucing', emoji: '🐱', sound: 'Meong meong!' },
+      { name: 'Anjing', emoji: '🐶', sound: 'Guk guk!' },
+      { name: 'Sapi', emoji: '🐮', sound: 'Moooo!' },
+      { name: 'Bebek', emoji: '🦆', sound: 'Kwek kwek!' },
+      { name: 'Singa', emoji: '🦁', sound: 'Aummm!' },
+      { name: 'Katak', emoji: '🐸', sound: 'Krok krok!' },
+      { name: 'Ayam', emoji: '🐔', sound: 'Kukuruyuk!' },
+      { name: 'Gajah', emoji: '🐘', sound: 'Preeet!' },
+      { name: 'Monyet', emoji: '🐵', sound: 'Uuu aaa!' },
+      { name: 'Domba', emoji: '🐑', sound: 'Mbeeek!' }
+    ];
+
+    const DATA_EJA = [
+      { word: 'APEL', emoji: '🍎' }, { word: 'BOLA', emoji: '⚽' },
+      { word: 'IKAN', emoji: '🐟' }, { word: 'BUKU', emoji: '📖' },
+      { word: 'TOPI', emoji: '👒' }, { word: 'ROTI', emoji: '🍞' },
+      { word: 'SUSU', emoji: '🥛' }, { word: 'KUE', emoji: '🍰' },
+      { word: 'SAPI', emoji: '🐮' }, { word: 'SINGA', emoji: '🦁' }
+    ];
+
+    const DATA_CERITA = [
+      {
+        title: '🐢 Kura-Kura & Kelinci',
+        pages: [
+          { scene: '🌳🐰🐢💨', text: 'Di sebuah hutan yang hijau, Kelinci yang lari cepat menantang Kura-Kura untuk lomba lari.' },
+          { scene: '🐰💨🌳', text: 'Saat lomba dimulai, Kelinci langsung melesat jauh ke depan. Ia merasa pasti akan menang.' },
+          { scene: '🐰💤🌳🐢', text: 'Karena kelelahan dan sombong, Kelinci tertidur di bawah pohon yang rindang. Sementara itu, Kura-Kura terus berjalan pelan tapi pantang menyerah.' },
+          { scene: '🏁🐢🎉', text: 'Akhirnya, Kura-Kura sampai di garis akhir lebih dulu! Pesan cerita: Tidak boleh sombong dan harus terus berusaha.' }
+        ]
+      },
+      {
+        title: '🌟 Bintang Kecil Pemberani',
+        pages: [
+          { scene: '🌙✨🌌', text: 'Di langit malam yang gelap, ada satu Bintang Kecil yang merasa cahayanya paling redup dibanding bintang lain.' },
+          { scene: '🦉🌿💧', text: 'Suatu malam, seekor Burung Hantu kecil tersesat mencari jalan pulang ke sarangnya karena awan menutupi bulan.' },
+          { scene: '⭐💛🦉', text: 'Bintang Kecil pun mengumpulkan keberanian dan bersinar sekuat tenaga untuk menerangi jalan Burung Hantu.' },
+          { scene: '🏡🦉🌟😊', text: 'Burung Hantu berhasil pulang dengan selamat! Bintang Kecil sadar bahwa sekecil apa pun kebaikan, pasti sangat berarti.' }
+        ]
+      }
+    ];
+
+    const PIANO_NOTES = [
+      { label: 'Do', freq: 261.63, color: '#ff6b6b', icon: '🎵' },
+      { label: 'Re', freq: 293.66, color: '#ff922b', icon: '🎶' },
+      { label: 'Mi', freq: 329.63, color: '#fcc419', icon: '⭐' },
+      { label: 'Fa', freq: 349.23, color: '#51cf66', icon: '🍀' },
+      { label: 'Sol', freq: 392.00, color: '#22b8cf', icon: '💎' },
+      { label: 'La', freq: 440.00, color: '#4dabf7', icon: '🦋' },
+      { label: 'Si', freq: 493.88, color: '#9775fa', icon: '🌸' },
+      { label: "Do'", freq: 523.25, color: '#f06595', icon: '🌈' }
+    ];
+
+    const AVATARS = ['🐼', '🦁', '🐰', '🦊', '🐸', '🦄'];
+    const STICKERS = [
+      { icon: '🌟', title: 'Pendatang Baru', req: 0 },
+      { icon: '🚀', title: 'Penjelajah Cilik', req: 3 },
+      { icon: '🧮', title: 'Jagoan Hitung', req: 6 },
+      { icon: '🏆', title: 'Juara Kuis', req: 10 },
+      { icon: '🎨', title: 'Seniman Hebat', req: 15 },
+      { icon: '👑', title: 'Bintang Utama', req: 25 }
+    ];
+
+    // ==============================
+    // STATE & AUDIO
+    // ==============================
+    let isMuted = false;
+    let isNight = localStorage.getItem('duniaCeriaNight') === 'true';
+    let stars = Number(localStorage.getItem('duniaCeriaStars') || 0);
+    let childName = localStorage.getItem('duniaCeriaName') || 'Anak Hebat';
+    let childAvatar = localStorage.getItem('duniaCeriaAvatar') || '🐼';
+    let audioCtx = null;
+    let quizLocked = false;
+
+    const stage = document.getElementById('stage');
+    const starCountEl = document.getElementById('starCount');
+    const soundToggleBtn = document.getElementById('soundToggle');
+    const themeToggleBtn = document.getElementById('themeToggle');
+    const skyDecor = document.getElementById('skyDecor');
+
+    function applyTheme() {
+      document.body.classList.toggle('night-mode', isNight);
+      themeToggleBtn.textContent = isNight ? '☀️ Siang' : '🌙 Malam';
+      skyDecor.innerHTML = isNight
+        ? '<div class="cloud">🌟</div><div class="cloud">🌙</div><div class="cloud">✨</div>'
+        : '<div class="cloud">☁️</div><div class="cloud">☁️</div><div class="cloud">☁️</div>';
+    }
+    applyTheme();
+
+    function syncProfileHeader() {
+      starCountEl.textContent = stars;
+      document.getElementById('headerAvatar').textContent = childAvatar;
+      document.getElementById('headerName').textContent = childName;
+      document.getElementById('greetingSub').textContent = `Ayo belajar hari ini, ${childName}!`;
+    }
+    syncProfileHeader();
+
+    function playTone(freq = 520, duration = 0.14, type = 'sine') {
+      if (isMuted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playSuccessJingle() {
+      playTone(523.25, 0.12, 'triangle');
+      setTimeout(() => playTone(659.25, 0.12, 'triangle'), 110);
+      setTimeout(() => playTone(783.99, 0.25, 'triangle'), 220);
+    }
+
+    function playErrorTone() { playTone(220, 0.2, 'sawtooth'); }
+
+    function speak(text) {
+      if (isMuted || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'id-ID';
+      utter.rate = 0.92;
+      utter.pitch = 1.15;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function addStar(amount = 1) {
+      stars += amount;
+      localStorage.setItem('duniaCeriaStars', stars);
+      syncProfileHeader();
+    }
+
+    function spawnConfetti() {
+      const icons = ['⭐', '🎉', '🎈', '✨', '🌈'];
+      for (let i = 0; i < 16; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti';
+        el.textContent = icons[Math.floor(Math.random() * icons.length)];
+        el.style.left = Math.random() * 95 + 'vw';
+        el.style.animationDelay = (Math.random() * 0.4) + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2200);
+      }
+    }
+
+    function setPreview(emoji, text) {
+      const pEmoji = document.getElementById('previewEmoji');
+      const pText = document.getElementById('previewText');
+      if (pEmoji && pText) { pEmoji.textContent = emoji; pText.textContent = text; }
+    }
+
+    function switchTab(tab) {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      if (tabHandlers[tab]) tabHandlers[tab]();
+    }
+
+    // ==============================
+    // RENDER HALAMAN
+    // ==============================
+    function renderHuruf() {
+      stage.innerHTML = `
+        <h2 class="section-title">Ayo Mengenal Huruf A - Z!</h2>
+        <div class="preview-banner"><span class="preview-emoji" id="previewEmoji">🔤</span><span class="preview-text" id="previewText">Ketuk salah satu huruf di bawah ya!</span></div>
+        <div class="card-grid" id="grid"></div>
+      `;
+      const grid = document.getElementById('grid');
+      DATA_HURUF.forEach(item => {
+        const card = document.createElement('button');
+        card.className = 'learn-card';
+        card.type = 'button';
+        card.innerHTML = `<span class="big-char">${item.char}</span><span class="sub-emoji">${item.emoji}</span><span class="label">${item.word}</span>`;
+        card.addEventListener('click', () => {
+          playTone(580, 0.1);
+          setPreview(item.emoji, `${item.char} untuk ${item.word}`);
+          speak(`${item.char}, untuk ${item.word}`);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function renderAngka() {
+      stage.innerHTML = `
+        <h2 class="section-title">Ayo Berhitung 1 - 10!</h2>
+        <div class="preview-banner"><span class="preview-emoji" id="previewEmoji">🔢</span><span class="preview-text" id="previewText">Ketuk angka untuk menghitung bersama!</span></div>
+        <div class="card-grid wide" id="grid"></div>
+      `;
+      const grid = document.getElementById('grid');
+      DATA_ANGKA.forEach(item => {
+        const card = document.createElement('button');
+        card.className = 'learn-card';
+        card.type = 'button';
+        const icons = item.emoji.repeat(item.num);
+        card.innerHTML = `<span class="big-char" style="color: var(--blue)">${item.num}</span><span style="font-size: 1.15rem; line-height: 1.3;">${icons}</span><span class="label">${item.name}</span>`;
+        card.addEventListener('click', () => {
+          playTone(440 + item.num * 30, 0.12);
+          setPreview(icons, `${item.num} — ${item.name}`);
+          speak(`Angka ${item.name}`);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function renderBerhitung() {
+      quizLocked = false;
+      const icons = ['🍎', '🍓', '🍌', '⭐', '🎈', '🐥', '🍪'];
+      const icon = icons[Math.floor(Math.random() * icons.length)];
+      const isAdd = Math.random() > 0.35;
+      let a, b, answer, opSymbol, opWord;
+
+      if (isAdd) {
+        a = Math.floor(Math.random() * 5) + 1;
+        b = Math.floor(Math.random() * 5) + 1;
+        answer = a + b; opSymbol = '+'; opWord = 'ditambah';
+      } else {
+        a = Math.floor(Math.random() * 5) + 3;
+        b = Math.floor(Math.random() * (a - 1)) + 1;
+        answer = a - b; opSymbol = '−'; opWord = 'dikurangi';
+      }
+
+      const optionsSet = new Set([answer]);
+      while (optionsSet.size < 4) optionsSet.add(Math.max(0, answer + Math.floor(Math.random() * 5) - 2));
+      const options = Array.from(optionsSet).sort(() => 0.5 - Math.random());
+
+      stage.innerHTML = `
+        <h2 class="section-title">➕➖ Ayo Berhitung!</h2>
+        <div class="quiz-box">
+          <div class="math-board">
+            <div class="math-group"><span class="math-emojis">${icon.repeat(a)}</span><span class="math-num">${a}</span></div>
+            <span>${opSymbol}</span>
+            <div class="math-group"><span class="math-emojis">${icon.repeat(b)}</span><span class="math-num">${b}</span></div>
+            <span>=</span>
+            <div class="math-group" style="background: rgba(255,217,61,0.28);"><span class="math-emojis">❓</span><span class="math-num">?</span></div>
+          </div>
+          <div class="quiz-options" id="mathOptions"></div>
+          <div class="quiz-feedback" id="mathFeedback"></div>
+        </div>
+      `;
+      speak(`Berapa hasil ${a} ${opWord} ${b}?`);
+
+      const optWrap = document.getElementById('mathOptions');
+      const feedbackEl = document.getElementById('mathFeedback');
+      options.forEach(num => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-option';
+        btn.type = 'button';
+        btn.innerHTML = `<span style="font-size: 2.2rem; color: var(--green);">${num}</span>`;
+        btn.addEventListener('click', () => {
+          if (quizLocked) return;
+          if (num === answer) {
+            quizLocked = true;
+            btn.classList.add('correct');
+            feedbackEl.style.color = '#40c057';
+            feedbackEl.textContent = `Pintar! ${a} ${opSymbol} ${b} = ${answer} ⭐`;
+            playSuccessJingle();
+            speak(`Pintar! ${a} ${opWord} ${b} sama dengan ${answer}`);
+            addStar(1);
+            spawnConfetti();
+            setTimeout(renderBerhitung, 1900);
+          } else {
+            btn.classList.add('wrong');
+            feedbackEl.style.color = '#ff6b6b';
+            feedbackEl.textContent = `Belum tepat, yuk hitung lagi! 💪`;
+            playErrorTone();
+            speak('Belum tepat, coba hitung lagi ya');
+            setTimeout(() => btn.classList.remove('wrong'), 500);
+          }
+        });
+        optWrap.appendChild(btn);
+      });
+    }
+
+    function renderSusunKata() {
+      const item = DATA_EJA[Math.floor(Math.random() * DATA_EJA.length)];
+      const letters = item.word.split('');
+      const scrambled = letters.map((ch, i) => ({ ch, id: i })).sort(() => 0.5 - Math.random());
+      const slots = Array(letters.length).fill(null);
+      let solved = false;
+
+      stage.innerHTML = `
+        <h2 class="section-title">🧩 Susun Huruf Menjadi Kata!</h2>
+        <div class="quiz-box">
+          <div class="word-picture">${item.emoji}</div>
+          <div class="word-slots" id="wordSlots"></div>
+          <div class="letter-bank" id="letterBank"></div>
+          <div style="margin-bottom: 12px;"><button type="button" id="wordSoundBtn" class="action-btn">🔊 Dengar Kata</button></div>
+          <div class="quiz-feedback" id="wordFeedback"></div>
+        </div>
+      `;
+
+      speak(`Susun huruf untuk kata: ${item.word}`);
+      document.getElementById('wordSoundBtn').addEventListener('click', () => speak(item.word));
+
+      const slotsEl = document.getElementById('wordSlots');
+      const bankEl = document.getElementById('letterBank');
+      const fbEl = document.getElementById('wordFeedback');
+
+      function drawWordUI() {
+        slotsEl.innerHTML = '';
+        slots.forEach((tile, idx) => {
+          const s = document.createElement('button');
+          s.type = 'button';
+          s.className = 'letter-slot' + (tile ? ' filled' : '');
+          s.textContent = tile ? tile.ch : '';
+          s.addEventListener('click', () => {
+            if (solved || !tile) return;
+            slots[idx] = null;
+            playTone(420, 0.06);
+            drawWordUI();
+          });
+          slotsEl.appendChild(s);
+        });
+
+        bankEl.innerHTML = '';
+        scrambled.forEach(tile => {
+          const used = slots.some(s => s && s.id === tile.id);
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'letter-tile';
+          b.textContent = tile.ch;
+          b.disabled = used || solved;
+          b.addEventListener('click', () => {
+            const emptyIdx = slots.findIndex(s => s === null);
+            if (emptyIdx === -1 || solved) return;
+            slots[emptyIdx] = tile;
+            playTone(580, 0.08);
+            speak(tile.ch);
+            drawWordUI();
+
+            if (!slots.includes(null)) {
+              const formed = slots.map(s => s.ch).join('');
+              if (formed === item.word) {
+                solved = true;
+                fbEl.style.color = '#40c057';
+                fbEl.textContent = `Hebat! Kata yang benar: ${item.word} ⭐`;
+                playSuccessJingle();
+                speak(`Hebat! ${item.word}`);
+                addStar(1);
+                spawnConfetti();
+                setTimeout(renderSusunKata, 1900);
+              } else {
+                fbEl.style.color = '#ff6b6b';
+                fbEl.textContent = 'Hurufnya belum pas, ketuk kotak biru untuk mengulang ya!';
+                playErrorTone();
+              }
+            } else {
+              fbEl.textContent = '';
+            }
+          });
+          bankEl.appendChild(b);
+        });
+      }
+      drawWordUI();
+    }
+
+    function renderHijaiyah() {
+      stage.innerHTML = `
+        <h2 class="section-title">🕌 Mengenal Huruf Hijaiyah</h2>
+        <div class="preview-banner"><span class="preview-emoji" id="previewEmoji" style="font-size: 3rem; color: var(--teal);">ا</span><span class="preview-text" id="previewText" style="color: var(--teal);">Ketuk huruf Hijaiyah untuk membacanya!</span></div>
+        <div class="card-grid" id="grid" dir="rtl"></div>
+      `;
+      const grid = document.getElementById('grid');
+      DATA_HIJAIYAH.forEach(item => {
+        const card = document.createElement('button');
+        card.className = 'learn-card';
+        card.type = 'button';
+        card.innerHTML = `<span class="big-char" style="font-size: 2.5rem; color: var(--teal);">${item.char}</span><span class="label">${item.name}</span>`;
+        card.addEventListener('click', () => { playTone(540, 0.11); setPreview(item.char, `Huruf ${item.name}`); speak(item.name); });
+        grid.appendChild(card);
+      });
+    }
+
+    function renderWarna() {
+      stage.innerHTML = `
+        <h2 class="section-title">Mengenal Warna-Warni Indah!</h2>
+        <div class="preview-banner"><span class="preview-emoji" id="previewEmoji">🎨</span><span class="preview-text" id="previewText">Ketuk lingkaran warna di bawah ini!</span></div>
+        <div class="card-grid wide" id="grid"></div>
+      `;
+      const grid = document.getElementById('grid');
+      DATA_WARNA.forEach(item => {
+        const card = document.createElement('button');
+        card.className = 'learn-card';
+        card.type = 'button';
+        card.innerHTML = `<div class="color-blob" style="background: ${item.hex};"></div><span class="label" style="font-size: 1.15rem;">${item.name}</span><span style="font-size: 0.88rem; opacity:0.75;">Seperti ${item.item}</span>`;
+        card.addEventListener('click', () => { playTone(620, 0.12); setPreview(item.item.split(' ')[1] || '🎨', `Warna ${item.name}`); speak(`Ini warna ${item.name}`); });
+        grid.appendChild(card);
+      });
+    }
+
+    function renderHewan() {
+      stage.innerHTML = `
+        <h2 class="section-title">Sahabat Hewan & Suaranya!</h2>
+        <div class="preview-banner"><span class="preview-emoji" id="previewEmoji">🐾</span><span class="preview-text" id="previewText">Ketuk gambar hewan untuk dengar suaranya!</span></div>
+        <div class="card-grid wide" id="grid"></div>
+      `;
+      const grid = document.getElementById('grid');
+      DATA_HEWAN.forEach(item => {
+        const card = document.createElement('button');
+        card.className = 'learn-card';
+        card.type = 'button';
+        card.innerHTML = `<span class="sub-emoji" style="font-size: 3.1rem;">${item.emoji}</span><span class="label" style="font-size: 1.15rem;">${item.name}</span><span style="font-size: 0.9rem; color: var(--secondary);">"${item.sound}"</span>`;
+        card.addEventListener('click', () => { playTone(500, 0.12); setPreview(item.emoji, `${item.name}: ${item.sound}`); speak(`${item.name}. ${item.sound}`); });
+        grid.appendChild(card);
+      });
+    }
+
+    function renderCerita() {
+      let storyIdx = 0;
+      let pageIdx = 0;
+      function drawBook() {
+        const story = DATA_CERITA[storyIdx];
+        const page = story.pages[pageIdx];
+        const isLast = pageIdx === story.pages.length - 1;
+        stage.innerHTML = `
+          <h2 class="section-title">📖 Dongeng Ceria</h2>
+          <div class="story-selector">
+            ${DATA_CERITA.map((s, idx) => `<button type="button" class="story-tab ${idx === storyIdx ? 'active' : ''}" data-s="${idx}">${s.title}</button>`).join('')}
+          </div>
+          <div class="book-page">
+            <div style="font-size:0.95rem; font-weight:700; color:#862e9c; margin-bottom:10px;">Halaman ${pageIdx + 1} dari ${story.pages.length}</div>
+            <div class="book-scene">${page.scene}</div>
+            <p class="book-text">${page.text}</p>
+            <div style="margin-bottom: 18px;"><button type="button" class="action-btn" id="readPageBtn">🔊 Bacakan Halaman Ini</button></div>
+            <div class="book-controls">
+              <button type="button" class="tool-btn" id="prevPageBtn" ${pageIdx === 0 ? 'disabled style="opacity:0.4;"' : ''}>⬅️ Sebelumnya</button>
+              ${isLast
+                ? `<button type="button" class="action-btn" id="finishStoryBtn" style="background:var(--green); color:white; border-bottom-color:var(--green-dark);">🎉 Selesai (+2 ⭐)</button>`
+                : `<button type="button" class="action-btn" id="nextPageBtn">Selanjutnya ➡️</button>`
+              }
+            </div>
+          </div>
+        `;
+        document.querySelectorAll('.story-tab').forEach(btn => btn.addEventListener('click', () => { storyIdx = Number(btn.dataset.s); pageIdx = 0; playTone(560, 0.08); drawBook(); }));
+        document.getElementById('readPageBtn').addEventListener('click', () => speak(page.text));
+        if (pageIdx > 0) document.getElementById('prevPageBtn').addEventListener('click', () => { pageIdx--; playTone(480, 0.08); drawBook(); });
+        if (!isLast) {
+          document.getElementById('nextPageBtn').addEventListener('click', () => { pageIdx++; playTone(620, 0.08); drawBook(); });
+        } else {
+          document.getElementById('finishStoryBtn').addEventListener('click', () => {
+            playSuccessJingle(); speak(`Hebat ${childName}! Kamu sudah selesai membaca cerita!`); addStar(2); spawnConfetti(); pageIdx = 0; drawBook();
+          });
+        }
+      }
+      drawBook();
+    }
+
+    function renderMemori() {
+      const icons = ['🦁', '🐼', '🍎', '🍓', '🚀', '🦄'];
+      const deck = [...icons, ...icons].sort(() => 0.5 - Math.random());
+      let flipped = [], matchedCount = 0, moves = 0, locked = false;
+
+      stage.innerHTML = `
+        <h2 class="section-title">🃏 Cocokkan Gambar yang Sama!</h2>
+        <div class="memory-stats">
+          <span>Langkah: <strong id="memMoves">0</strong></span>
+          <span>Cocok: <strong id="memPairs">0 / ${icons.length}</strong></span>
+          <button class="action-btn" id="resetMemBtn" type="button">🔄 Acak Ulang</button>
+        </div>
+        <div class="memory-grid" id="memGrid"></div>
+        <div class="quiz-feedback" id="memFeedback" style="text-align:center;"></div>
+      `;
+
+      document.getElementById('resetMemBtn').addEventListener('click', renderMemori);
+      const grid = document.getElementById('memGrid'), movesEl = document.getElementById('memMoves'), pairsEl = document.getElementById('memPairs'), fbEl = document.getElementById('memFeedback');
+
+      deck.forEach(emoji => {
+        const btn = document.createElement('button');
+        btn.className = 'mem-card';
+        btn.type = 'button';
+        btn.innerHTML = `<div class="mem-inner"><div class="mem-front">❓</div><div class="mem-back">${emoji}</div></div>`;
+        btn.addEventListener('click', () => {
+          if (locked || btn.classList.contains('flipped') || btn.classList.contains('matched')) return;
+          btn.classList.add('flipped');
+          playTone(540, 0.08);
+          flipped.push({ btn, emoji });
+
+          if (flipped.length === 2) {
+            moves++; movesEl.textContent = moves;
+            const [first, second] = flipped;
+            if (first.emoji === second.emoji) {
+              first.btn.classList.add('matched'); second.btn.classList.add('matched');
+              flipped = []; matchedCount++; pairsEl.textContent = `${matchedCount} / ${icons.length}`;
+              playTone(720, 0.14, 'triangle');
+              if (matchedCount === icons.length) {
+                fbEl.style.color = '#40c057';
+                fbEl.textContent = `Hore ${childName}! Semua cocok! (+2 ⭐)`;
+                playSuccessJingle(); speak('Hore! Semua gambar sudah cocok!'); addStar(2); spawnConfetti();
+              }
+            } else {
+              locked = true;
+              setTimeout(() => { first.btn.classList.remove('flipped'); second.btn.classList.remove('flipped'); flipped = []; locked = false; }, 750);
+            }
+          }
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderGambar() {
+      const paletteColors = ['#ff4d4d', '#ff922b', '#ffd43b', '#51cf66', '#339af0', '#9775fa', '#f06595', '#2d3436'];
+      stage.innerHTML = `
+        <h2 class="section-title">🖍️ Papan Gambar Ceria!</h2>
+        <div class="draw-toolbar">
+          ${paletteColors.map((c, idx) => `<button type="button" class="palette-dot ${idx === 0 ? 'selected' : ''}" data-color="${c}" style="background:${c};" aria-label="Pilih warna"></button>`).join('')}
+          <button type="button" class="tool-btn active" data-size="8">Kuas Kecil</button>
+          <button type="button" class="tool-btn" data-size="18">Kuas Besar</button>
+          <button type="button" class="tool-btn" id="eraserBtn">🧽 Penghapus</button>
+          <button type="button" class="tool-btn danger" id="clearCanvasBtn">🗑️ Hapus</button>
+          <button type="button" class="tool-btn save" id="saveCanvasBtn">💾 Simpan</button>
+        </div>
+        <div class="canvas-wrapper"><canvas id="drawCanvas"></canvas></div>
+      `;
+
+      const canvas = document.getElementById('drawCanvas');
+      const ctx = canvas.getContext('2d');
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width; canvas.height = rect.height;
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      let drawing = false, currentColor = paletteColors[0], brushSize = 8, isEraser = false;
+      const getCoords = (e) => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) }; };
+
+      canvas.addEventListener('pointerdown', (e) => {
+        drawing = true; canvas.setPointerCapture(e.pointerId);
+        const { x, y } = getCoords(e);
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.strokeStyle = isEraser ? '#ffffff' : currentColor; ctx.lineWidth = brushSize;
+        ctx.lineTo(x + 0.01, y + 0.01); ctx.stroke();
+      });
+      canvas.addEventListener('pointermove', (e) => { if (!drawing) return; const { x, y } = getCoords(e); ctx.lineTo(x, y); ctx.stroke(); });
+      const stopDraw = () => { drawing = false; };
+      canvas.addEventListener('pointerup', stopDraw); canvas.addEventListener('pointercancel', stopDraw);
+
+      document.querySelectorAll('.palette-dot').forEach(dot => dot.addEventListener('click', () => {
+        isEraser = false; document.getElementById('eraserBtn').classList.remove('active');
+        document.querySelectorAll('.palette-dot').forEach(d => d.classList.remove('selected'));
+        dot.classList.add('selected'); currentColor = dot.dataset.color; playTone(620, 0.06);
+      }));
+      document.querySelectorAll('.tool-btn[data-size]').forEach(btn => btn.addEventListener('click', () => {
+        document.querySelectorAll('.tool-btn[data-size]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active'); brushSize = Number(btn.dataset.size); playTone(500, 0.06);
+      }));
+      const eraserBtn = document.getElementById('eraserBtn');
+      eraserBtn.addEventListener('click', () => { isEraser = !isEraser; eraserBtn.classList.toggle('active', isEraser); playTone(400, 0.06); });
+      document.getElementById('clearCanvasBtn').addEventListener('click', () => { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height); playTone(300, 0.12); });
+      document.getElementById('saveCanvasBtn').addEventListener('click', () => {
+        const link = document.createElement('a');
+        link.download = `karya-${childName.toLowerCase().replace(/\s+/g, '-')}.png`;
+        link.href = canvas.toDataURL('image/png'); link.click();
+        playSuccessJingle(); speak('Gambar berhasil disimpan!');
+      });
+    }
+
+    function renderPiano() {
+      stage.innerHTML = `
+        <h2 class="section-title">🎹 Piano Nada Ceria</h2>
+        <div class="preview-banner"><span class="preview-emoji" id="previewEmoji">🎶</span><span class="preview-text" id="previewText" style="color:var(--blue);">Tekan tuts piano warna-warni untuk bermusik!</span></div>
+        <div class="piano-wrap" id="pianoWrap"></div>
+      `;
+      const wrap = document.getElementById('pianoWrap');
+      PIANO_NOTES.forEach(note => {
+        const key = document.createElement('button');
+        key.className = 'piano-key'; key.type = 'button'; key.style.background = note.color;
+        key.innerHTML = `<span style="font-size:1.6rem;">${note.icon}</span><span>${note.label}</span>`;
+        key.addEventListener('pointerdown', () => {
+          playTone(note.freq, 0.45, 'triangle'); setPreview(note.icon, `Nada: ${note.label}`);
+          key.classList.add('pressed'); setTimeout(() => key.classList.remove('pressed'), 160);
+        });
+        wrap.appendChild(key);
+      });
+    }
+
+    function renderKuis() {
+      quizLocked = false;
+      const pool = [...DATA_HEWAN.map(h => ({ label: h.name, emoji: h.emoji })), ...DATA_HURUF.slice(0, 12).map(b => ({ label: b.word, emoji: b.emoji }))];
+      const options = pool.sort(() => 0.5 - Math.random()).slice(0, 4);
+      const target = options[Math.floor(Math.random() * options.length)];
+      const questionText = `Mana yang gambar ${target.label}?`;
+
+      stage.innerHTML = `
+        <h2 class="section-title">🎯 Kuis Tebak Gambar!</h2>
+        <div class="quiz-box">
+          <p class="quiz-question">${questionText}</p>
+          <button class="action-btn" id="repeatQuestionBtn" type="button" style="margin-bottom:18px;">🔊 Dengar Pertanyaan</button>
+          <div class="quiz-options" id="quizOptions"></div>
+          <div class="quiz-feedback" id="quizFeedback"></div>
+        </div>
+      `;
+
+      const optContainer = document.getElementById('quizOptions'), feedbackEl = document.getElementById('quizFeedback');
+      document.getElementById('repeatQuestionBtn').addEventListener('click', () => speak(questionText));
+      speak(questionText);
+
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-option'; btn.type = 'button';
+        btn.innerHTML = `<span class="opt-emoji">${opt.emoji}</span><span>${opt.label}</span>`;
+        btn.addEventListener('click', () => {
+          if (quizLocked) return;
+          if (opt.label === target.label) {
+            quizLocked = true; btn.classList.add('correct');
+            feedbackEl.style.color = '#40c057'; feedbackEl.textContent = `Hebat ${childName}! Benar ${target.label}! ⭐`;
+            playSuccessJingle(); speak(`Hebat! Benar sekali, itu ${target.label}`); addStar(1); spawnConfetti();
+            setTimeout(renderKuis, 1900);
+          } else {
+            btn.classList.add('wrong'); feedbackEl.style.color = '#ff6b6b';
+            feedbackEl.textContent = `Ups, itu ${opt.label}. Ayo coba lagi! 💪`;
+            playErrorTone(); speak(`Ups, itu ${opt.label}. Coba cari ${target.label}`);
+            setTimeout(() => btn.classList.remove('wrong'), 500);
+          }
+        });
+        optContainer.appendChild(btn);
+      });
+    }
+
+    function renderPiala() {
+      stage.innerHTML = `
+        <h2 class="section-title">🏆 Profil, Stiker &amp; Keamanan</h2>
+        <div class="profile-card">
+          <p style="font-weight:700; font-size:1.12rem;">Pilih Karakter Favoritmu:</p>
+          <div class="avatar-picker">
+            ${AVATARS.map(av => `<button type="button" class="avatar-opt ${av === childAvatar ? 'selected' : ''}" data-av="${av}">${av}</button>`).join('')}
+          </div>
+          <div style="margin-top: 10px;">
+            <input type="text" id="nameInput" class="text-input" maxlength="16" value="${childName}" placeholder="Tulis namamu..." />
+            <button type="button" id="saveProfileBtn" class="action-btn">💾 Simpan Nama</button>
+          </div>
+        </div>
+
+        <h3 style="text-align:center; margin-bottom:14px;">Koleksi Stiker Bintangmu (⭐ ${stars})</h3>
+        <div class="sticker-grid">
+          ${STICKERS.map(st => {
+            const unlocked = stars >= st.req;
+            return `<div class="sticker-card ${unlocked ? 'unlocked' : 'locked'}"><span class="sticker-icon">${unlocked ? st.icon : '🔒'}</span><div class="sticker-title">${st.title}</div><div class="sticker-req">${unlocked ? 'Sudah Terbuka! 🎉' : `Butuh ${st.req} ⭐`}</div></div>`;
+          }).join('')}
+        </div>
+
+        <!-- Pengaturan Password Aplikasi -->
+        <div class="security-card">
+          <h3 style="margin-bottom:10px; color:var(--purple-dark);">🔐 Pengaturan Password Buka Aplikasi</h3>
+          <div style="margin-bottom:14px;">
+            <button type="button" id="toggleLockSettingBtn" class="action-btn" style="background:${lockEnabled ? '#40c057' : '#adb5bd'}; color:white; border-bottom-color:${lockEnabled ? '#2b8a3e' : '#868e96'};">
+              ${lockEnabled ? '✅ Kunci Saat Buka: AKTIF' : '⛔ Kunci Saat Buka: NONAKTIF'}
+            </button>
+          </div>
+          <div style="margin-bottom:8px;">
+            <input type="password" id="oldPassInput" class="text-input" placeholder="Password Lama" />
+            <input type="password" id="newPassInput" class="text-input" placeholder="Password Baru (min 4)" />
+          </div>
+          <button type="button" id="savePassBtn" class="action-btn">🔑 Ubah Password</button>
+          <div id="passStatusMsg" style="margin-top:10px; font-weight:700; min-height:22px;"></div>
+        </div>
+
+        <div style="text-align:center; margin-top:20px;">
+          <button type="button" id="resetScoreBtn" class="tool-btn danger">Reset Bintang (Mulai Ulang)</button>
+        </div>
+      `;
+
+      document.querySelectorAll('.avatar-opt').forEach(btn => btn.addEventListener('click', () => {
+        childAvatar = btn.dataset.av; localStorage.setItem('duniaCeriaAvatar', childAvatar);
+        syncProfileHeader(); playTone(620, 0.1); renderPiala();
+      }));
+
+      document.getElementById('saveProfileBtn').addEventListener('click', () => {
+        const val = document.getElementById('nameInput').value.trim();
+        if (val) { childName = val; localStorage.setItem('duniaCeriaName', childName); syncProfileHeader(); playSuccessJingle(); speak(`Halo ${childName}!`); }
+      });
+
+      document.getElementById('toggleLockSettingBtn').addEventListener('click', () => {
+        lockEnabled = !lockEnabled;
+        localStorage.setItem('duniaCeriaLockEnabled', lockEnabled);
+        playTone(540, 0.1);
+        renderPiala();
+      });
+
+      document.getElementById('savePassBtn').addEventListener('click', () => {
+        const oldP = document.getElementById('oldPassInput').value.trim();
+        const newP = document.getElementById('newPassInput').value.trim();
+        const msg = document.getElementById('passStatusMsg');
+
+        if (hashPassword(oldP) !== savedPassHash) {
+          msg.style.color = '#e03131'; msg.textContent = 'Password lama tidak sesuai!'; playErrorTone(); return;
+        }
+        if (newP.length < 4) {
+          msg.style.color = '#e03131'; msg.textContent = 'Password baru minimal 4 karakter!'; playErrorTone(); return;
+        }
+        savedPassHash = hashPassword(newP);
+        localStorage.setItem('duniaCeriaPassHash', savedPassHash);
+        document.getElementById('oldPassInput').value = '';
+        document.getElementById('newPassInput').value = '';
+        msg.style.color = '#2b8a3e'; msg.textContent = 'Password baru berhasil disimpan! 🎉';
+        playSuccessJingle();
+      });
+
+      document.getElementById('resetScoreBtn').addEventListener('click', () => {
+        if (confirm('Yakin ingin mengulang jumlah bintang dari 0?')) {
+          stars = 0; localStorage.setItem('duniaCeriaStars', 0); syncProfileHeader(); renderPiala();
+        }
+      });
+    }
+
+    // ==============================
+    // NAVIGASI & PWA
+    // ==============================
+    const tabHandlers = {
+      huruf: renderHuruf, angka: renderAngka, berhitung: renderBerhitung, susun: renderSusunKata,
+      hijaiyah: renderHijaiyah, warna: renderWarna, hewan: renderHewan, cerita: renderCerita,
+      memori: renderMemori, gambar: renderGambar, piano: renderPiano, kuis: renderKuis, piala: renderPiala
+    };
+
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => { playTone(660, 0.08); switchTab(btn.dataset.tab); }));
+    document.getElementById('profilePill').addEventListener('click', () => { playTone(660, 0.08); switchTab('piala'); });
+
+    themeToggleBtn.addEventListener('click', () => {
+      isNight = !isNight; localStorage.setItem('duniaCeriaNight', isNight);
+      playTone(isNight ? 420 : 680, 0.12); applyTheme();
+    });
+
+    soundToggleBtn.addEventListener('click', () => {
+      isMuted = !isMuted;
+      if (isMuted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+      soundToggleBtn.classList.toggle('muted', isMuted);
+      soundToggleBtn.textContent = isMuted ? '🔇 Mati' : '🔊 Hidup';
+      if (!isMuted) { playTone(600, 0.1); speak('Suara diaktifkan'); }
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+    }
+
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault(); deferredPrompt = e;
+      if (installBtn) installBtn.style.display = 'inline-block';
+    });
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') installBtn.style.display = 'none';
+        deferredPrompt = null;
+      });
+    }
+
+    // Inisialisasi aplikasi
+    renderHuruf();
+    if (lockEnabled) {
+      showLockScreen();
+    } else {
+      lockOverlay.classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
