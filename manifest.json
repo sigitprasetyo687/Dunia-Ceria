@@ -1,0 +1,16 @@
+{
+  "name": "Dunia Ceria",
+  "short_name": "Dunia Ceria",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FFF9C4",
+  "theme_color": "#FF6B9D",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
